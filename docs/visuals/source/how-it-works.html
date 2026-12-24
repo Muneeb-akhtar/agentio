@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>How Agentio works, 1600 x 900</title><link rel="stylesheet" href="style.css">
+<style>
+body{width:1600px;height:900px;padding:64px 72px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center}h1{font-size:50px;letter-spacing:-.03em;font-weight:700}
+.brand{display:flex;gap:12px;align-items:center;font-size:27px;font-weight:700}.brand img{width:44px}
+h2{font-size:25px;font-weight:700;letter-spacing:-.01em}
+.row{display:grid;gap:48px;margin-top:18px}.r1{grid-template-columns:repeat(4,1fr)}.r2{grid-template-columns:repeat(5,1fr)}
+.lane{border-radius:26px;padding:30px 32px 34px;margin-top:36px}.a{background:#fff4cc}.b{background:#edf0ff}
+.s{background:#fff;border-radius:16px;padding:22px 20px;position:relative;min-height:170px}
+.s b{display:block;font-size:23px;line-height:1.2;margin-bottom:10px}.s span{font-size:18.5px;line-height:1.4;color:#45454d;display:block}
+.s:not(:last-child)::after{content:"";position:absolute;right:-37px;top:50%;width:24px;height:24px;transform:translateY(-50%);background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1b20' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h18M14 5l7 7-7 7'/%3E%3C/svg%3E")}
+.foot{margin-top:32px;font-size:21px;line-height:1.45;color:#45454d}.foot b{color:#1b1b20}
+</style>
+<div class="top"><h1>How Agentio works</h1><div class="brand"><img src="../../../public/favicon.svg" alt="">Agentio</div></div>
+<div class="lane a"><h2>Once for each website</h2><div class="row r1">
+<div class="s"><b>Website address</b><span>The owner pastes it in the dashboard.</span></div>
+<div class="s"><b>Crawler</b><span>Finds the pages, respects robots.txt and keeps the useful text.</span></div>
+<div class="s"><b>Embeddings</b><span>gte-small turns each passage into numbers that capture its meaning.</span></div>
+<div class="s"><b>Supabase database</b><span>Pages and passages are stored separately for each website.</span></div></div></div>
+<div class="lane b"><h2>Every time a visitor asks</h2><div class="row r2">
+<div class="s"><b>Chat window</b><span>One script tag puts it on the site.</span></div>
+<div class="s"><b>Checks</b><span>Is this site allowed? Is the visitor within the limits?</span></div>
+<div class="s"><b>Search</b><span>By meaning and by keyword, plus the owner's own answers.</span></div>
+<div class="s"><b>AI answer</b><span>Gemini writes it from those passages. Groq can be the backup.</span></div>
+<div class="s"><b>Final check</b><span>Unknown figures are blocked, then the answer is shown.</span></div></div></div>
+<p class="foot"><b>No answer on the site?</b> The bot says so, and the question waits in the dashboard for the owner to answer.</p>

@@ -10,8 +10,6 @@ _old_nextjs/
 .env*
 !.env.example
 backups/
-CLAUDE.md
-docs/STATUS.md
 .x/
 .vercel/
 .claude/
