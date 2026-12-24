@@ -24,7 +24,7 @@ header{display:flex;align-items:center;gap:11px;padding:14px 12px 14px 16px;bord
 .x{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:none;display:grid;place-items:center}
 .x svg{width:20px;height:20px}
 
-.log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.log{flex:1;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 45%,transparent) transparent;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
 .hello{margin-top:auto;padding-top:6px}
 .hello h1{margin:0;font:800 29px/1.06 var(--head),var(--font),sans-serif;letter-spacing:-.035em;text-wrap:balance}
 .hello .stroke{width:132px;height:9px;margin:5px 0 12px;color:var(--mark);stroke-width:4}
@@ -79,5 +79,22 @@ input::placeholder{color:var(--hint);opacity:1}
 .fail{margin:auto;padding:24px;text-align:center}
 .fail b{display:block;font:800 20px/1.2 var(--head),var(--font),sans-serif;margin-bottom:6px}
 @media (hover:hover){.x:hover,.rate button:hover,.ask button:hover{background:var(--soft)}.ask button:hover svg{transform:translateX(3px)}.src a:hover{text-decoration:underline}}
-@media (max-height:520px){.hello h1{font-size:24px}.ask{margin-top:12px}.ask button{min-height:42px;padding-block:7px}}
+/* Small phones: less air, so the first screen fits without scrolling. */
+@media (max-height:600px){header{padding-block:9px}.log{padding-block:12px}.hello{padding-top:0}.hello h1{font-size:25px}.hello .stroke{margin:3px 0 7px}.hello p{line-height:1.4}.ask{margin-top:12px}.ask button{min-height:42px;padding-block:6px}.foot{padding-block:5px 7px}}
+/* The small window on computers: everything is a size down, then fewer questions as the browser window gets shorter. */
+@media (max-height:470px){
+body{font-size:14px;line-height:1.45}
+header{gap:9px;padding:8px 8px 8px 14px}.bot-ic{width:32px;height:32px;border-radius:10px}.bot-ic svg{width:22px;height:22px}.who b{font-size:15px}.who small{font-size:12px;margin:0}.x{width:34px;height:34px}.x svg{width:18px;height:18px}
+.log{padding:12px 14px;gap:10px}
+.hello h1{font-size:21px}.hello .stroke{width:96px;height:7px;margin:2px 0 6px}.hello p{font-size:13.5px}
+.ask{margin-top:10px;border-radius:12px}.ask button{min-height:35px;padding:4px 12px;font-size:13.5px}.ask svg{width:15px;height:15px}
+.m{padding:9px 12px;border-radius:15px}.bot table{font-size:13px}.bot th{font-size:12.5px}.bot :is(th,td){padding:7px 6px}.bot :is(th,td):first-child{padding-inline-start:10px}
+.next a{min-height:36px;padding:6px 12px}
+form{margin:0 12px;padding:3px 3px 3px 12px;border-radius:13px}input{min-height:34px}.send{width:34px;height:34px;border-radius:10px}.send svg{width:17px;height:17px}
+.foot{font-size:11.5px;padding-block:4px 6px}
+}
+@media (max-height:470px) and (pointer:fine){input{font-size:14px}}
+@media (max-height:396px){.ask li:nth-child(n+4){display:none}}
+@media (max-height:359px){.ask li:nth-child(n+3){display:none}}
+@media (max-height:300px){.hello :is(p,.stroke){display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

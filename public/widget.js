@@ -27,7 +27,7 @@
     "#agentio-button svg{grid-area:1/1;transition:transform .22s ease,opacity .16s ease}" +
     "#agentio-button .x,#agentio-button.on .b{opacity:0;transform:scale(.6) rotate(-30deg)}" +
     "#agentio-button.on .x{opacity:1;transform:none}" +
-    "#agentio-frame{position:fixed;right:var(--agentio-right,20px);bottom:calc(var(--agentio-bottom,20px) + 72px);width:392px;height:min(620px,calc(100vh - var(--agentio-bottom,20px) - 92px));border:0;border-radius:22px;background:#fff;z-index:2147483001;box-shadow:0 34px 70px -24px rgba(6,12,26,.5),0 0 0 1px rgba(6,12,26,.08);opacity:0;visibility:hidden;transform:translateY(14px) scale(.98);transform-origin:100% 100%;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}" +
+    "#agentio-frame{position:fixed;right:var(--agentio-right,20px);bottom:calc(var(--agentio-bottom,20px) + 72px);width:340px;height:min(420px,calc(100vh - var(--agentio-bottom,20px) - 84px));border:0;border-radius:18px;background:#fff;z-index:2147483001;box-shadow:0 34px 70px -24px rgba(6,12,26,.5),0 0 0 1px rgba(6,12,26,.08);opacity:0;visibility:hidden;transform:translateY(14px) scale(.98);transform-origin:100% 100%;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}" +
     "#agentio-frame.dark{background:#0a1122;box-shadow:0 34px 80px -20px rgba(0,0,0,.9),0 0 0 1px #24324f}" +
     "#agentio-frame.on{opacity:1;visibility:visible;transform:none}" +
     // The robot looks around and blinks.
@@ -36,6 +36,8 @@
     "@keyframes agentio-look{0%,18%,100%{transform:none}22%,34%{transform:translate(-3px,0)}39%,51%{transform:translate(3px,-1px)}56%,66%{transform:none}70%,80%{transform:translate(2.5px,2px)}84%{transform:none}}" +
     "@keyframes agentio-blink{0%,10%,14%,53%,57%,60%,64%,100%{transform:none}12%,55%,62%{transform:scaleY(.1)}}" +
     "@media (hover:hover){#agentio-button:hover{transform:translateY(-2px)}}" +
+    // Very short windows (a phone on its side): the open chat takes the button's place; its own x closes it.
+    "@media (max-height:440px){#agentio-frame{bottom:10px;height:calc(100vh - 20px)}#agentio-button.on{visibility:hidden}}" +
     "@media (max-width:600px){#agentio-button{width:54px;height:54px}#agentio-frame{inset:0;width:100%;height:100%;border-radius:0;box-shadow:none;transform:translateY(24px)}#agentio-button.on{visibility:hidden}}" +
     "@media (prefers-reduced-motion:reduce){#agentio-button,#agentio-button svg,#agentio-frame{transition:none}#agentio-button .eyes,#agentio-button .eyes ellipse{animation:none}}";
   document.head.appendChild(css);
