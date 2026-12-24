@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-widget/
+.env
+.env*.local
+*.tsbuildinfo
+_old_nextjs/
+
+# Private or local only (this repo is public)
+.env*
+!.env.example
+backups/
+CLAUDE.md
+docs/STATUS.md
+.x/
+.vercel/
+.claude/

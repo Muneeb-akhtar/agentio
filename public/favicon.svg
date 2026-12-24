@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE07A"/><stop offset="1" stop-color="#FEC72E"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2A31"/><stop offset="1" stop-color="#141417"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#bg)"/>
+  <path d="M32 19V12" stroke="#FEC72E" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="32" cy="10" r="4.6" fill="#EE0007"/><circle cx="30.6" cy="8.6" r="1.4" fill="#FF8A8A"/>
+  <rect x="7.5" y="30" width="5" height="11" rx="2.5" fill="#E27042"/>
+  <rect x="51.5" y="30" width="5" height="11" rx="2.5" fill="#E27042"/>
+  <path d="M23 18h18a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12H24l-7.5 5.2c-.9.6-2-.2-1.8-1.2l1.1-6.3A12 12 0 0 1 11 40V30a12 12 0 0 1 12-12z" fill="url(#hd)"/>
+  <rect x="17" y="25" width="30" height="20" rx="10" fill="#1B1B20"/>
+  <g class="eyes"><ellipse cx="25.5" cy="35" rx="3.4" ry="4" fill="#F2FDAC"/><ellipse cx="38.5" cy="35" rx="3.4" ry="4" fill="#F2FDAC"/></g>
+  <circle cx="26.6" cy="33.6" r="1.1" fill="#fff"/><circle cx="39.6" cy="33.6" r="1.1" fill="#fff"/>
+  <path d="M28.5 41.2q3.5 2.3 7 0" stroke="#F7A482" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
