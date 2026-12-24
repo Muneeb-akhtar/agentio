@@ -2,6 +2,7 @@
    <script src="https://YOUR-AGENTIO-DOMAIN/widget.js" data-bot="pk_..." async></script>
    Optional, to match the site:
      data-color="#0a74d6"            button colour before the chat has loaded
+     data-color-dark="#2b95ff"       the same colour for the site's dark theme, if it has its own
      data-theme="light|dark"         default: follows <html data-theme="dark"> or <html class="dark">, live
      data-font="Inter"  data-heading-font="Bricolage Grotesque"   Google Fonts names
      data-name="ZAP POS"  data-welcome="Hi! Ask me anything."     shown at once, before the server has answered
@@ -21,7 +22,8 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#agentio-button{position:fixed;right:var(--agentio-right,20px);bottom:var(--agentio-bottom,20px);width:58px;height:58px;padding:0;border:0;border-radius:50%;cursor:pointer;z-index:var(--agentio-z,2147483000);display:grid;place-items:center;color:#fff;background:var(--agentio-c,#1B1B20);box-shadow:0 14px 30px -10px rgba(6,12,26,.55),0 4px 10px rgba(6,12,26,.18),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .18s ease}" +
+    "#agentio-button{position:fixed;right:var(--agentio-right,20px);bottom:var(--agentio-bottom,20px);width:58px;height:58px;padding:0;border:0;border-radius:50%;cursor:pointer;z-index:var(--agentio-z,2147483000);display:grid;place-items:center;color:#fff;background:var(--agentio-c,#1B1B20);transition:transform .18s ease;box-shadow:0 14px 30px -10px rgba(6,12,26,.55),0 4px 10px rgba(6,12,26,.18),inset 0 1px 0 rgba(255,255,255,.22)}" +
+    "#agentio-button.dark{background:var(--agentio-c-dark,var(--agentio-c,#1B1B20))}" +
     "#agentio-button:active{transform:scale(.95)}" +
     "#agentio-button:focus-visible{outline:3px solid var(--agentio-c,#1B1B20);outline-offset:3px}" +
     "#agentio-button svg{grid-area:1/1;transition:transform .22s ease,opacity .16s ease}" +
@@ -49,12 +51,14 @@
   btn.innerHTML =
     '<svg class="b" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 19V12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="10" r="4.6" fill="#fff"/><path d="M23 18h18a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12H24l-7.5 5.2c-.9.6-2-.2-1.8-1.2l1.1-6.3A12 12 0 0 1 11 40V30a12 12 0 0 1 12-12z" fill="#fff"/><rect x="17" y="25" width="30" height="20" rx="10" fill="#0b1220"/><g class="eyes" fill="#fff"><ellipse cx="25.5" cy="35" rx="3.4" ry="4"/><ellipse cx="38.5" cy="35" rx="3.4" ry="4"/></g></svg>' +
     '<svg class="x" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  var paint = function (c) { if (/^#[0-9a-f]{6}$/i.test(c || "")) html.style.setProperty("--agentio-c", c); };
+  var paint = function (c, name) { if (/^#[0-9a-f]{6}$/i.test(c || "")) html.style.setProperty(name || "--agentio-c", c); };
   paint(opt("color"));
+  paint(opt("color-dark"), "--agentio-c-dark");
 
   function sync() {
-    if (!frame) return;
     var t = theme();
+    btn.classList.toggle("dark", t === "dark");
+    if (!frame) return;
     frame.classList.toggle("dark", t === "dark");
     frame.contentWindow && frame.contentWindow.postMessage({ agentio: "theme", theme: t }, origin);
   }
@@ -68,7 +72,7 @@
     frame = document.createElement("iframe");
     frame.id = "agentio-frame";
     var q = new URLSearchParams({ key: key, page: location.href, theme: theme() });
-    ["name", "welcome", "color", "font", "heading-font", "questions"].forEach(function (n) { if (opt(n)) q.set(n, opt(n)); });
+    ["name", "welcome", "color", "color-dark", "font", "heading-font", "questions"].forEach(function (n) { if (opt(n)) q.set(n, opt(n)); });
     frame.src = origin + "/widget.html?" + q;
     frame.title = "Chat";
     frame.allow = "clipboard-write";
@@ -107,6 +111,7 @@
     }
   });
   new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  sync();
   document.body.appendChild(btn);
   // Load the window's own small files once the page is done, and the bot's settings when the visitor reaches for the button.
   btn.addEventListener("pointerenter", wake);

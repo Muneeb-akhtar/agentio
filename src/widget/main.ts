@@ -143,7 +143,8 @@ const STORE = "agentio-config-" + botKey;
 function known(): Config {
   const hint: Config = { name: params.get("name")?.slice(0, 80) || "Chat", welcome_message: params.get("welcome")?.slice(0, 500) || "Hi! How can I help?", color: params.get("color") ?? "", ready: true, hosts: [] };
   try {
-    return { ...hint, ...JSON.parse(localStorage.getItem(STORE) ?? "{}") };
+    const last = { ...hint, ...JSON.parse(localStorage.getItem(STORE) ?? "{}") };
+    return hint.color ? { ...last, color: hint.color } : last; // the site's own colour beats a remembered one
   } catch {
     return hint;
   }
@@ -220,6 +221,8 @@ function start() {
   const show = () => {
     const color = /^#[0-9a-f]{6}$/i.test(cfg.color) ? cfg.color : "#1B1B20";
     document.documentElement.style.setProperty("--c", color);
+    const dark = params.get("color-dark") ?? "";
+    if (/^#[0-9a-f]{6}$/i.test(dark)) document.documentElement.style.setProperty("--c-dark", dark);
     parent.postMessage({ agentio: "ready", color }, "*");
     document.title = nameEl.textContent = cfg.name;
     const [, first, rest] = cfg.welcome_message.match(/^(.{2,40}?[!?.])\s+(.+)$/s) ?? [null, cfg.welcome_message, ""];

@@ -1,6 +1,6 @@
-/* Two themes, one accent (--c, the bot's colour). Text is always full-strength ink: size and weight set importance, not grey. */
-:root{--c:#1B1B20;--on-c:#fff;--accent:var(--c);--ink:#0b1220;--bg:#fff;--soft:#f3f3f1;--card:#fff;--line:#e3e3de;--hint:#0a5cb0;--ok:#16a34a;--mark:#ffd60a;--font:'Schibsted Grotesk';--head:var(--font)}
-:root[data-theme=dark]{color-scheme:dark;--ink:#fff;--bg:#0a1122;--soft:#0f1829;--card:#142038;--line:#24324f;--hint:#9fd0ff;--ok:#4ade80;--accent:color-mix(in srgb,var(--c) 62%,#fff)}
+/* Two themes, one accent (--c, the bot's colour; --deep is a shade darker so small text on it, or in it, stays readable). Text is always full-strength ink: size and weight set importance, not grey. */
+:root{--c:#1B1B20;--fill:var(--c);--deep:color-mix(in srgb,var(--c) 88%,#000);--on-c:#fff;--accent:var(--deep);--ink:#0b1220;--bg:#fff;--soft:#f3f3f1;--card:#fff;--line:#e3e3de;--hint:#0a5cb0;--ok:#16a34a;--mark:#ffd60a;--font:'Schibsted Grotesk';--head:var(--font)}
+:root[data-theme=dark]{color-scheme:dark;--fill:var(--c-dark,var(--c));--ink:#fff;--bg:#0a1122;--soft:#0f1829;--card:#142038;--line:#24324f;--hint:#9fd0ff;--ok:#4ade80;--accent:color-mix(in srgb,var(--c) 62%,#fff)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:15px/1.5 var(--font),system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -11,7 +11,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 #w{display:flex;flex-direction:column;height:100%}
 
 header{display:flex;align-items:center;gap:11px;padding:14px 12px 14px 16px;border-bottom:1px solid var(--line)}
-.bot-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.bot-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--fill);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .bot-ic svg{width:27px;height:27px;stroke:none}
 .eyes{animation:look 7s ease-in-out infinite}
 .eyes ellipse{transform-box:fill-box;transform-origin:center;animation:blink 7s ease-in-out infinite}
@@ -38,7 +38,7 @@ header{display:flex;align-items:center;gap:11px;padding:14px 12px 14px 16px;bord
 
 .m{max-width:88%;padding:11px 14px;border-radius:18px;overflow-wrap:anywhere;animation:in .2s ease}
 .bot{align-self:flex-start;max-width:94%;background:var(--soft);border-bottom-left-radius:6px}
-.me{align-self:flex-end;background:var(--c);color:var(--on-c);border-bottom-right-radius:6px}
+.me{align-self:flex-end;background:var(--deep);color:var(--on-c);border-bottom-right-radius:6px}
 .bot p,.bot ul{margin:0}.bot :is(p,ul,table,.rows)+:is(p,ul,table,.rows){margin-top:10px}
 .bot ul{padding-inline-start:18px}.bot li+li{margin-top:6px}.bot li::marker{color:var(--accent)}
 .bot table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:14px;line-height:1.4}
@@ -69,7 +69,7 @@ form:focus-within{border-color:var(--accent)}
 input{flex:1;min-width:0;border:0;background:none;min-height:42px;padding:0;font-size:16px}
 input:focus{outline:0}
 input::placeholder{color:var(--hint);opacity:1}
-.send{width:42px;height:42px;border-radius:12px;border:0;color:var(--on-c);background:var(--c);display:grid;place-items:center;flex:none;transition:opacity .15s}
+.send{width:42px;height:42px;border-radius:12px;border:0;color:var(--on-c);background:var(--fill);display:grid;place-items:center;flex:none;transition:opacity .15s}
 .send svg{width:19px;height:19px;stroke-width:2.4}
 .send:disabled{opacity:.45;cursor:default}
 .foot{text-align:center;font-size:12px;padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
