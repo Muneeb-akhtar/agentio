@@ -123,12 +123,49 @@ function contactLines($: cheerio.CheerioAPI): string[] {
   return out;
 }
 
+// "<small>City</small><b>Lahore</b>" is drawn as two pieces but reads as "CityLahore": put a space between
+// neighbouring elements, except single letters (animated words).
+function spaceNeighbours($: cheerio.CheerioAPI) {
+  $("body *").each((_, el) => {
+    let next = el.next;
+    while (next?.type === "comment") next = next.next;
+    if (next?.type !== "tag") return;
+    if ($(el).text().trim().length === 1 && $(next).text().trim().length === 1) return;
+    $(el).after(" ");
+  });
+}
+
+type Section = { heading: string; lines: string[]; card?: boolean };
+
+const BLOCKS = "div,p,ul,ol,li,h1,h2,h3,h4,h5,h6,table,section,article,blockquote,pre,dl";
+
+// Cards whose list is built from plain divs (price plans, for example), which the normal reading would miss.
+// A list is 3 or more neighbouring divs of the same class with short text; its card is the closest block that is
+// repeated beside it, and a one-off list is left out because it is usually a drawn screen, not content.
+function findCards($: cheerio.CheerioAPI, root: ReturnType<typeof $>) {
+  const cls = (el: Parameters<typeof $>[0]) => ($(el).attr("class") ?? "").trim().split(/\s+/)[0];
+  const row = (el: Parameters<typeof $>[0]) => !$(el).find(BLOCKS).length && /\p{L}{2}/u.test($(el).text()) && clean($(el).text()).length <= 160;
+  root.find("div").each((_, box) => {
+    const rows = $(box).children("div").toArray();
+    if (rows.length < 3 || !cls(rows[0]) || !rows.every((r) => cls(r) === cls(rows[0]) && row(r))) return;
+    if ($(box).closest("[data-card]").length) return;
+    for (let el = $(box); el.length && !el.is(root); el = el.parent()) {
+      const name = cls(el);
+      if (name && el.siblings().toArray().some((s) => cls(s) === name && s.tagName === (el.get(0) as { tagName: string }).tagName)) {
+        el.attr("data-card", "1");
+        return;
+      }
+    }
+  });
+}
+
 function extract(html: string, url: URL) {
   const $ = cheerio.load(html);
   const title = ($("title").first().text() || $("h1").first().text() || url.pathname).trim().slice(0, 200);
   const links = $("a[href]").map((_, a) => $(a).attr("href")).get() as string[];
   const contact = url.pathname === "/" ? contactLines($) : []; // read before the header and footer are removed
   $("script,style,noscript,svg,iframe,canvas,template,nav,footer,header,aside,form,button,[aria-hidden='true'],[role='navigation'],[role='banner'],[role='contentinfo']").remove();
+  spaceNeighbours($);
   let root = $("main").first();
   if (!root.length) root = $("article").first();
   if (!root.length) root = $("[role='main']").first();
@@ -149,10 +186,21 @@ function extract(html: string, url: URL) {
     }).get().join("; ");
   };
 
-  const sections: { heading: string; lines: string[] }[] = [{ heading: "", lines: [] }];
+  const sections: Section[] = [{ heading: "", lines: [] }];
   let last = "";
-  root.find("h1,h2,h3,h4,p,li,pre,blockquote,tr,dt,dd,figcaption").each((_, el) => {
+  findCards($, root);
+  root.find("h1,h2,h3,h4,p,li,pre,blockquote,tr,dt,dd,figcaption,[data-card]").each((_, el) => {
+    if ($(el).parents("[data-card]").length) return; // the card is read as a whole
     const tag = (el as { tagName: string }).tagName.toLowerCase();
+    if ($(el).is("[data-card]")) {
+      const lines = $(el).find("*").addBack().toArray()
+        .filter((b) => $(b).is(BLOCKS) && !$(b).find(BLOCKS).length)
+        .map((b) => clean($(b).text())).filter((t) => /[\p{L}\d]/u.test(t));
+      const around = sections.at(-1)!.heading;
+      const name = clean($(el).find("h2,h3,h4").first().text()) || lines[0];
+      sections.push({ heading: `${around ? around + " " : ""}${name}`.slice(0, 200), lines, card: true }, { heading: around, lines: [] });
+      return;
+    }
     if (tag !== "li" && $(el).parents("li").length) return; // li already includes its children
     if (tag === "tr" ? $(el).find("tr").length || !$(el).children("td").length : $(el).closest("tr").length && !$(el).closest("tr").find("tr").length) return;
     const text = tag === "tr" ? rowText(el) : clean($(el).text()) && (tag === "p" ? captionOf(el) : "") + clean($(el).text());
@@ -162,7 +210,7 @@ function extract(html: string, url: URL) {
     else sections.at(-1)!.lines.push(text);
   });
   const withContact = (list: typeof sections) =>
-    contact.length ? [...list, { heading: "Contact details: phone, email, WhatsApp", lines: contact }] : list;
+    contact.length ? [...list, { heading: "Contact details: phone, email, WhatsApp, social media pages", lines: contact }] : list;
   // fall back to raw body text if the page uses only divs
   const structured = sections.reduce((n, s) => n + s.lines.join(" ").length, 0);
   if (structured < 200) {
@@ -172,19 +220,19 @@ function extract(html: string, url: URL) {
   return { title, links, sections: withContact(sections.filter((s) => s.lines.length)) };
 }
 
-function chunk(sections: { heading: string; lines: string[] }[]) {
-  const out: { heading: string; content: string }[] = [];
+function chunk(sections: Section[]) {
+  const out: { heading: string; content: string; card?: boolean }[] = [];
   for (const s of sections) {
     let buf = "";
     const pieces = s.lines.flatMap((l) => (l.length > CHUNK_CHARS ? l.match(/[^.!?]+[.!?]*\s*/g) ?? [l] : [l]));
     for (const p of pieces) {
       if (buf && buf.length + p.length > CHUNK_CHARS) {
-        out.push({ heading: s.heading, content: buf.trim() });
+        out.push({ heading: s.heading, content: buf.trim(), card: s.card });
         buf = "";
       }
       buf += (buf ? "\n" : "") + p.slice(0, CHUNK_CHARS * 2);
     }
-    if (buf.trim().length > 30) out.push({ heading: s.heading, content: buf.trim() });
+    if (buf.trim().length > 30) out.push({ heading: s.heading, content: buf.trim(), card: s.card });
   }
   return out;
 }
@@ -300,7 +348,7 @@ async function embedBatch(jobId: string, botId: string) {
 }
 
 async function processPage(jobId: string) {
-  const { data: job } = await admin.from("crawl_jobs").select("status, mode, bot_id, bots(site_url, page_limit)").eq("id", jobId).single();
+  const { data: job } = await admin.from("crawl_jobs").select("status, mode, bot_id, bots(site_url, page_limit, cta_url)").eq("id", jobId).single();
   if (!job || job.status === "done" || job.status === "error") return json({ ok: true, finished: true });
   const { data: claimed } = await admin.rpc("claim_next_page", { p_job: jobId });
   const page = claimed?.[0];
@@ -348,7 +396,18 @@ async function processPage(jobId: string) {
   if (fullText.trim().length < 80) return fail("skipped", "little text (may need JavaScript)");
   const hash = await sha256(fullText);
   if (hash !== page.content_hash) {
-    const rows = chunk(sections).slice(0, 40).map((p) => ({
+    // The same cards are often repeated on every page and would crowd everything else out of the search:
+    // keep them on the home page, on the page the bot sells from, and otherwise only where they are first seen.
+    const home = new URL(page.url).pathname === "/" || page.url === bot.cta_url;
+    const parts: ReturnType<typeof chunk> = [];
+    for (const p of chunk(sections)) {
+      if (p.card && !home) {
+        const { data: seen } = await admin.from("chunks").select("id").eq("bot_id", page.bot_id).eq("content", p.content).neq("page_id", page.id).limit(1);
+        if (seen?.length) continue;
+      }
+      parts.push(p);
+    }
+    const rows = parts.slice(0, 80).map((p) => ({
       bot_id: page.bot_id, page_id: page.id, url: page.url, title, heading: p.heading || null, content: p.content,
     }));
     await admin.from("chunks").delete().eq("page_id", page.id);
